@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>JARVIS | Personal AI Manager</title>
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#101827;
+  --panel2:#151f31;
+  --line:#253249;
+  --text:#edf4ff;
+  --muted:#91a1b9;
+  --blue:#54a8ff;
+  --cyan:#55e2e0;
+  --green:#4cdb9b;
+  --red:#ff7185;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  background:radial-gradient(ellipse at 70% 0%,#142744 0%,var(--bg) 48%);
+  color:var(--text);
+  min-height:100vh;
+}
+button,input { font:inherit; }
+button { cursor:pointer; }
+.app { display:flex; min-height:100vh; }
+.sidebar {
+  width:245px; flex-shrink:0; padding:24px 16px;
+  background:#0b1220; border-right:1px solid var(--line);
+  display:flex; flex-direction:column; gap:22px;
+}
+.brand { display:flex; align-items:center; gap:12px; padding:4px 8px; }
+.logo {
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;font-size:23px;
+  color:#061321;background:linear-gradient(135deg,var(--cyan),var(--blue));
+  box-shadow:0 0 24px #55e2e044;
+}
+.brand h1 { font-size:19px;letter-spacing:2px;margin:0; }
+.brand small { color:var(--muted);font-size:10px;letter-spacing:2px; }
+.nav-label { color:#64748b;font-size:10px;letter-spacing:2px;padding:0 12px; }
+.nav { display:grid;gap:6px; }
+.nav button {
+  text-align:left;color:var(--muted);background:transparent;
+  border:1px solid transparent;padding:12px;border-radius:11px;
+}
+.nav button.active,.nav button:hover {
+  color:var(--text);background:#17263b;border-color:#2c4566;
+}
+.sidebar-bottom { margin-top:auto; }
+.status {
+  padding:13px;border:1px solid var(--line);border-radius:13px;
+  background:#111d2e;font-size:12px;color:var(--muted);
+}
+.dot { display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px; }
+.main { flex:1;min-width:0;padding:26px clamp(16px,3vw,36px); }
+.topbar { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px; }
+.topbar h2 { font-size:23px;margin:0; }
+.topbar p { color:var(--muted);font-size:12px;margin:5px 0 0; }
+.top-actions { display:flex;align-items:center;gap:10px; }
+.pill { border:1px solid var(--line);background:var(--panel);padding:9px 12px;border-radius:30px;font-size:11px;color:var(--muted); }
+.avatar { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#193b59;color:var(--cyan);font-weight:bold; }
+.page { display:none; }
+.page.active { display:block; }
+.hero {
+  padding:25px;border:1px solid #294765;border-radius:19px;
+  background:linear-gradient(115deg,#142b45,#101b2e 70%);
+  position:relative;overflow:hidden;margin-bottom:20px;
+}
+.hero:after {
+  content:"";position:absolute;width:210px;height:210px;border-radius:50%;
+  right:-60px;top:-100px;border:1px solid #55e2e033;
+  box-shadow:0 0 0 25px #55e2e00b,0 0 0 55px #55e2e008;
+}
+.eyebrow { color:var(--cyan);font-size:10px;letter-spacing:2px;font-weight:700; }
+.hero h2 { font-size:clamp(23px,4vw,34px);margin:12px 0 7px; }
+.hero p { color:#b2c5dc;font-size:13px;max-width:580px;line-height:1.6; }
+.btn {
+  border:0;border-radius:10px;padding:11px 15px;
+  background:linear-gradient(120deg,var(--cyan),var(--blue));
+  color:#061321;font-weight:750;font-size:12px;
+}
+.btn.secondary { background:#1a2a40;color:var(--text);border:1px solid var(--line); }
+.btn.danger { background:#3a1c2a;color:#ff9cac;border:1px solid #693244; }
+.stats { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px; }
+.card {
+  background:linear-gradient(145deg,#121e30,#0f1827);
+  border:1px solid var(--line);border-radius:15px;padding:17px;
+  min-width:0;
+}
+.stat-label { color:var(--muted);font-size:11px; }
+.stat-value { font-size:27px;font-weight:750;margin:9px 0 3px; }
+.stat-note { font-size:10px;color:var(--cyan); }
+.section-head { display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px; }
+.section-head h3 { font-size:15px;margin:0; }
+.muted { color:var(--muted);font-size:11px; }
+.grid2 { display:grid;grid-template-columns:1.3fr 1fr;gap:14px; }
+.agent-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.agent-icon { font-size:23px;margin-bottom:12px; }
+.agent-card h4 { font-size:13px;margin:0 0 6px; }
+.agent-card p { font-size:11px;color:var(--muted);line-height:1.5;min-height:32px; }
+.tag { display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 8px;font-size:9px;color:var(--cyan); }
+.chatbox { display:flex;flex-direction:column;gap:12px; }
+.messages { min-height:250px;max-height:390px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px; }
+.msg { max-width:88%;padding:12px 14px;border-radius:13px;background:#19263a;color:#dce9f8;font-size:12px;line-height:1.6;white-space:pre-wrap; }
+.msg.user { align-self:flex-end;background:#173a55;border:1px solid #28587c; }
+.msg small { display:block;color:var(--cyan);font-size:9px;margin-bottom:5px; }
+.chat-form { display:flex;gap:8px; }
+.chat-form input,.task-form input {
+  min-width:0;flex:1;background:#0b1422;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:12px;outline:none;
+}
+.chat-form input:focus,.task-form input:focus { border-color:var(--blue); }
+.task-list { display:grid;gap:8px;margin-top:14px; }
+.task-row { display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;background:#111c2c;border:1px solid var(--line);font-size:12px; }
+.task-row span { flex:1;overflow-wrap:anywhere; }
+.task-row.done span { text-decoration:line-through;color:#71829a; }
+.task-row input { accent-color:var(--cyan); }
+.task-form { display:flex;gap:8px; }
+.activity { display:grid;gap:10px; }
+.activity-item { display:flex;gap:10px;color:var(--muted);font-size:11px;line-height:1.5; }
+.activity-item b { color:var(--text);font-weight:600; }
+.empty { text-align:center;color:var(--muted);font-size:12px;padding:25px 10px; }
+.note { border:1px solid #31445d;background:#111e30;padding:13px;border-radius:12px;color:#aebed2;font-size:11px;line-height:1.6; }
+.connection-row { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:12px; }
+.connection-row:last-child { border:0; }
+.footer { margin-top:25px;padding-top:15px;border-top:1px solid var(--line);color:#71829a;font-size:10px; }
+@media(max-width:950px) {
+  .sidebar { width:205px; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .agent-grid { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:650px) {
+  .app { display:block; }
+  .sidebar { width:100%;padding:12px;gap:12px;border-right:0;border-bottom:1px solid var(--line); }
+  .brand { padding:0 5px; }
+  .nav { display:flex;overflow-x:auto; }
+  .nav-label,.sidebar-bottom { display:none; }
+  .nav button { white-space:nowrap;padding:9px 11px;font-size:11px; }
+  .main { padding:18px 13px; }
+  .topbar { margin-bottom:17px; }
+  .topbar h2 { font-size:19px; }
+  .top-actions .pill { display:none; }
+  .grid2 { grid-template-columns:1fr; }
+  .agent-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">✧</div>
+      <div><h1>JARVIS</h1><small>PERSONAL AI MANAGER</small></div>
+    </div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-page="home">◈ &nbsp; Dashboard</button>
+      <button data-page="chat">✧ &nbsp; AI Chat</button>
+      <button data-page="agents">⬡ &nbsp; AI Agents</button>
+      <button data-page="tasks">▤ &nbsp; My Tasks</button>
+      <button data-page="connections">⌘ &nbsp; Connections</button>
+      <button data-page="memory">◉ &nbsp; Memory & Activity</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="status"><span class="dot"></span>Dashboard running<br><br><span style="font-size:10px">Local demo mode · No AI connected</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="today"></p>
+      </div>
+      <div class="top-actions">
+        <div class="pill">● OWNER WORKSPACE</div>
+        <div class="avatar">O</div>
+      </div>
+    </header>
+
+    <section class="page active" id="home">
+      <div class="hero">
+        <div class="eyebrow">YOUR PERSONAL ASSISTANT</div>
+        <h2>Welcome to JARVIS.</h2>
+        <p>Your command center is ready. Organize tasks, explore your AI workspace and build your personal assistant step by step.</p>
+        <button class="btn" onclick="showPage('chat')">Start a conversation &nbsp; →</button>
+      </div>
+      <div class="stats">
+        <div class="card"><div class="stat-label">TOTAL TASKS</div><div class="stat-value" id="totalStat">0</div><div class="stat-note">Your task workspace</div></div>
+        <div class="card"><div class="stat-label">COMPLETED</div><div class="stat-value" id="doneStat">0</div><div class="stat-note">Tasks finished</div></div>
+        <div class="card"><div class="stat-label">AI AGENTS</div><div class="stat-value">6</div><div class="stat-note">Planned modules</div></div>
+        <div class="card"><div class="stat-label">CONNECTIONS</div><div class="stat-value">0</div><div class="stat-note">Integrations connected</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="section-head"><h3>Quick Assistant</h3><span class="tag">DEMO MODE</span></div>
+          <div class="chatbox">
+            <div class="messages" id="homeMessages">
+              <div class="msg"><small>JARVIS</small>Hello! I am your JARVIS dashboard. What would you like to organize today?</div>
+            </div>
+            <form class="chat-form" onsubmit="sendMessage(event,'homeMessages','homeInput')">
+              <input id="homeInput" placeholder="Type a command or idea..." autocomplete="off">
+              <button class="btn">Send</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h3>Recent Activity</h3><span class="muted">Latest updates</span></div>
+          <div class="activity" id="homeActivity"><div class="empty">Your activity will appear here.</div></div>
+        </div>
+      </div>
+      <div class="section-head"><h3>AI Workspace</h3><button class="btn secondary" onclick="showPage('agents')">View all agents</button></div>
+      <div class="agent-grid" id="homeAgents"></div>
+    </section>
+
+    <section class="page" id="chat">
+      <div class="card">
+        <div class="section-head"><h3>Talk to JARVIS</h3><span class="tag">LOCAL DEMO</span></div>
+        <div class="note">This is the first-stage chat interface. It can organize demo tasks, but it is not connected to an AI model yet and cannot control other apps.</div>
+        <div class="chatbox" style="margin-top:16px">
+          <div class="messages" id="chatMessages">
+            <div class="msg"><small>JARVIS</small>Good day. Your dashboard is ready. You can ask me to add a task or explore this workspace.</div>
+          </div>
+          <form class="chat-form" onsubmit="sendMessage(event,'chatMessages','chatInput')">
+            <input id="chatInput" placeholder="Write your message..." autocomplete="off">
+            <button class="btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="agents">
+      <div class="hero">
+        <div class="eyebrow">MULTI-AGENT WORKSPACE</div>
+        <h2>Your AI team, in one place.</h2>
+        <p>These are planned assistant roles. They will become real AI workers after secure AI services and integrations are connected.</p>
+      </div>
+      <div class="agent-grid" id="allAgents"></div>
+    </section>
+
+    <section class="page" id="tasks">
+      <div class="card">
+        <div class="section-head"><h3>My Task Manager</h3><span class="tag">SAVED IN THIS BROWSER</span></div>
+        <p class="muted">Add tasks and tick them when finished. Your tasks are saved in this browser on this device.</p>
+        <form class="task-form" onsubmit="addTask(event)">
+          <input id="taskInput" placeholder="What should JARVIS help you organize?" maxlength="180">
+          <button class="btn">+ Add</button>
+        </form>
+        <div class="task-list" id="taskList"></div>
+      </div>
+    </section>
+
+    <section class="page" id="connections">
+      <div class="card">
+        <div class="section-head"><h3>App Connections</h3><span class="tag">NOT CONNECTED</span></div>
+        <div class="note">No external account is connected yet. We will add integrations one by one using official, secure authorization wherever available. Never paste passwords or OTPs here.</div>
+        <div class="connection-row"><span>✉️ &nbsp; Gmail</span><span class="muted">Planned</span></div>
+        <div class="connection-row"><span>📅 &nbsp; Google Calendar</span><span class="muted">Planned</span></div>
+        <div class="connection-row"><span>▶️ &nbsp; YouTube</span><span class="muted">Planned</span></div>
+        <div class="connection-row"><span>📁 &nbsp; Google Drive</span><span class="muted">Planned</span></div>
+        <div class="connection-row"><span>💬 &nbsp; Telegram</span><span class="muted">Planned</span></div>
+        <div class="connection-row"><span>🖥️ &nbsp; PC Companion</span><span class="muted">Future stage</span></div>
+      </div>
+    </section>
+
+    <section class="page" id="memory">
+      <div class="card">
+        <div class="section-head"><h3>Memory & Activity</h3><span class="tag">LOCAL STORAGE</span></div>
+        <div class="note">This first version saves tasks and activity in your browser on this device. It is not yet cloud-synced and will not automatically be available on another device.</div>
+        <div class="section-head"><h3>Activity History</h3><button class="btn secondary" onclick="clearActivity()">Clear history</button></div>
+        <div class="activity" id="allActivity"></div>
+      </div>
+    </section>
+    <div class="footer">JARVIS V1.0 · Personal AI Manager · Owner-controlled workspace · Early prototype</div>
+  </main>
+</div>
+
+<script>
+const agents = [
+  {icon:"✧",name:"Master Agent",desc:"Coordinates your requests and delegates work.",tag:"COORDINATOR"},
+  {icon:"⌕",name:"Research Agent",desc:"Will research topics and organize findings.",tag:"RESEARCH"},
+  {icon:"▶",name:"YouTube Agent",desc:"Will help organize video research and ideas.",tag:"MEDIA"},
+  {icon:"✉",name:"Email Agent",desc:"Will help prepare and organize email drafts.",tag:"COMMUNICATION"},
+  {icon:"▤",name:"File Agent",desc:"Will help organize documents and files.",tag:"FILES"},
+  {icon:"⌘",name:"PC Agent",desc:"Future desktop companion and computer workflows.",tag:"DESKTOP"}
+];
+
+let tasks = JSON.parse(localStorage.getItem("jarvis_tasks") || "[]");
+let activity = JSON.parse(localStorage.getItem("jarvis_activity") || "[]");
+
+function save() {
+  localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
+  localStorage.setItem("jarvis_activity",JSON.stringify(activity));
+}
+function log(message) {
+  activity.unshift({message,time:new Date().toLocaleString()});
+  activity=activity.slice(0,35);
+  save(); renderActivity();
+}
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  const titles={home:"Dashboard",chat:"AI Chat",agents:"AI Agents",tasks:"My Tasks",connections:"Connections",memory:"Memory & Activity"};
+  document.getElementById("pageTitle").textContent=titles[id]||"Dashboard";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function renderAgents() {
+  const html=agents.map(a=>`<div class="card agent-card"><div class="agent-icon">${a.icon}</div><h4>${a.name}</h4><p>${a.desc}</p><span class="tag">${a.tag}</span><p style="margin-top:12px;color:#d9a86b">○ Planned · Not active</p></div>`).join("");
+  document.getElementById("homeAgents").innerHTML=html;
+  document.getElementById("allAgents").innerHTML=html;
+}
+function renderTasks() {
+  const list=document.getElementById("taskList");
+  if(!tasks.length) list.innerHTML='<div class="empty">No tasks yet. Add your first task above.</div>';
+  else list.innerHTML=tasks.map(t=>`<div class="task-row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')"><span>${escapeHTML(t.text)}</span><button class="btn danger" style="padding:7px 9px" onclick="deleteTask('${t.id}')">Delete</button></div>`).join("");
+  document.getElementById("totalStat").textContent=tasks.length;
+  document.getElementById("doneStat").textContent=tasks.filter(t=>t.done).length;
+}
+function addTask(e) {
+  e.preventDefault();
+  const input=document.getElementById("taskInput");
+  const text=input.value.trim();
+  if(!text)return;
+  tasks.unshift({id:String(Date.now()),text,done:false});
+  input.value="";save();renderTasks();log("Task added: "+text);
+}
+function toggleTask(id) {
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  t.done=!t.done;save();renderTasks();log((t.done?"Task completed: ":"Task reopened: ")+t.text);
+}
+function deleteTask(id) {
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  tasks=tasks.filter(x=>x.id!==id);save();renderTasks();log("Task deleted: "+t.text);
+}
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addBubble(id,who,text) {
+  const box=document.getElementById(id);
+  const msg=document.createElement("div");
+  msg.className="msg "+(who==="You"?"user":"");
+  const label=document.createElement("small");label.textContent=who.toUpperCase();
+  const body=document.createElement("div");body.textContent=text;
+  msg.append(label,body);box.appendChild(msg);box.scrollTop=box.scrollHeight;
+}
+function replyTo(message) {
+  const m=message.toLowerCase();
+  if(m.includes("add task")||m.startsWith("task:")) {
+    const task=message.replace(/^add task[: ]*/i,"").replace(/^task[: ]*/i,"").trim();
+    if(task) {
+      tasks.unshift({id:String(Date.now()),text:task,done:false});
+      save();renderTasks();log("Task added through chat: "+task);
+      return "I've added this to your local task list: "+task;
+    }
+  }
+  if(m.includes("show tasks")||m.includes("my tasks")) {
+    return tasks.length?"Your tasks:\n"+tasks.map((t,i)=>(i+1)+". "+(t.done?"✓ ":"○ ")+t.text).join("\n"):"You have no tasks yet.";
+  }
+  if(m.includes("hello")||m.includes("hi")||m.includes("namaste")) {
+    return "Hello! I'm ready to help organize your JARVIS workspace. Try: 'add task: learn JavaScript' or 'show tasks'.";
+  }
+  return "I received your message. This first version is running in demo mode, so I cannot yet answer using a real AI model or control other apps. I can add a task if you write: add task: followed by your task.";
+}
+function sendMessage(e,boxId,inputId) {
+  e.preventDefault();
+  const input=document.getElementById(inputId),message=input.value.trim();
+  if(!message)return;
+  input.value="";addBubble(boxId,"You",message);
+  const reply=replyTo(message);
+  setTimeout(()=>addBubble(boxId,"JARVIS",reply),250);
+  log("Chat message: "+message);
+}
+function renderActivity() {
+  const html=activity.length?activity.map(a=>`<div class="activity-item"><span>◉</span><div><b>${escapeHTML(a.message)}</b><br><span>${escapeHTML(a.time)}</span></div></div>`).join(""):'<div class="empty">No activity recorded yet.</div>';
+  document.getElementById("homeActivity").innerHTML=activity.slice(0,5).map(a=>`<div class="activity-item"><span>◉</span><div><b>${escapeHTML(a.message)}</b><br><span>${escapeHTML(a.time)}</span></div></div>`).join("")||'<div c
